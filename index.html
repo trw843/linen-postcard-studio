@@ -100,11 +100,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 :root{--paper:#f8f4eb;--card:#fffcf5;--ink:#252e28;--soft:#505b49;--line:#d9d5c3;--forest:#345849;--accent:#9c4b33;--serif:Georgia,'Times New Roman',serif;--sans:Montserrat,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.52 var(--sans)}button,input,select{font:inherit;color:inherit}button,select,input[type=text]{min-height:43px}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:5px}button:hover{border-color:var(--forest);background:#f0f1e6}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--forest);outline-offset:3px}button.primary{background:var(--forest);color:white;border-color:var(--forest);font-weight:650}button.primary:hover{background:#254437}button[disabled]{opacity:.45;cursor:not-allowed}button[aria-pressed=true]{background:#e4ebe0;border-color:var(--forest);color:#254437;font-weight:650}.shell{max-width:1220px;margin:auto;padding:25px max(22px,4%) 30px}.masthead{border-top:3px solid var(--forest);border-bottom:1px solid var(--line);padding:22px 0 23px;display:grid;gap:6px}.kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}.masthead h1{font:650 clamp(34px,5vw,60px)/1.04 var(--sans);letter-spacing:-.045em;margin:2px 0 5px}.masthead p{margin:0;color:var(--soft);font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(265px,1fr);gap:35px;padding-top:22px;align-items:start}.preview{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs{display:flex;gap:4px}.topbar button{font-size:12px;padding:0 13px;min-height:42px}.mat{background:#e6e2d3;padding:clamp(9px,2vw,24px);border:1px solid #d7d2c0;border-radius:6px}.mat.drag{box-shadow:inset 0 0 0 2px var(--forest)}canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#f1e8d3}.mat canvas{box-shadow:0 5px 12px #3e372e30}.mat canvas[hidden]{display:none}.caption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--soft);margin:9px 0 0;font-size:11px}.actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:18px}.actions button{min-height:46px}.hints{margin:9px 0 0;color:var(--soft);font-size:12px}.hints a{color:var(--forest)}.settings{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:19px 21px 12px}.settings h2{font:650 23px/1.13 var(--sans);letter-spacing:-.028em;margin:4px 0 11px}.settings section{padding:0 0 14px;margin:0 0 13px;border-bottom:1px solid var(--line)}.settings section:last-of-type{margin-bottom:0;border:0;padding-bottom:9px}.step{color:var(--accent);font:700 10px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase}.upload-row{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}.upload-row button,.upload-row select,.preset button{font-size:12px}.upload-row select{min-width:0}.small{font-size:11px;line-height:1.4;color:var(--soft);margin:7px 0 0}.error{color:#8e3024;font-weight:650}.preset{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.preset button{padding:3px 2px}.swatch{display:inline-block;height:8px;width:8px;border-radius:50%;margin-right:3px}.petrol{background:#32766f}.amber{background:#bd8852}.sage{background:#657b50}.midnight{background:#2c3752}label.field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0 1px;font-size:13px;font-weight:650}.value{font-size:11px;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:26px;display:block;accent-color:var(--forest);margin:0}input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:#fffdf7;border-radius:4px;padding:8px 10px;font-size:14px}textarea{min-height:70px;resize:vertical}.check{display:flex;min-height:42px;align-items:center;gap:8px;cursor:pointer;font-size:13px}.check input{accent-color:var(--forest);height:17px;width:17px}details summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;border-top:1px solid var(--line);gap:5px;font-size:12px;font-weight:650}details summary::-webkit-details-marker{display:none}details summary:before{content:'+';min-width:16px;color:var(--accent);font-size:17px}details[open] summary:before{content:'–'}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foot{border-top:1px solid var(--line);padding-top:12px;margin-top:24px;display:flex;gap:6px 18px;justify-content:space-between;flex-wrap:wrap;color:var(--soft);font-size:11px}.foot a{color:var(--forest)}#printarea{display:none}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:760px){.shell{padding:16px 15px 25px}.masthead{padding:16px 0}.layout{grid-template-columns:1fr;gap:20px;padding-top:14px}.settings{padding:17px}.topbar button{padding:0 10px}}@media(max-width:375px){.shell{padding-inline:10px}.topbar button{padding:0 8px}.mat{padding:8px}.hints{font-size:11px}.settings{padding:14px}}@page{size:letter;margin:0}@media print{html,body{margin:0;background:white!important}.shell{display:none!important}#printarea{display:block}.printslice{box-sizing:border-box;width:8.5in;height:10.98in;position:relative;break-after:page;overflow:hidden}.printslice:last-child{break-after:auto}.printslice img{width:6in;height:4in;position:absolute;top:1in;left:1.25in;outline:.3pt solid #aaa}.printslice b{position:absolute;top:5.15in;left:1.25in;font:9pt Georgia;color:#555}}
 .boot-note{padding:10px 12px;background:#fff3d8;border:1px solid #d8c49b;border-radius:5px;margin:10px 0;color:#554123}.boot-note[hidden],.export-panel[hidden]{display:none}.picker{position:relative;display:grid;place-items:center;min-height:44px;padding:6px 8px;border-radius:5px;border:1px solid var(--forest);background:var(--forest);color:white;font-size:13px;font-weight:650;cursor:pointer}.picker:hover{background:#254437}.picker:focus-within{outline:2px solid var(--forest);outline-offset:3px}.picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;font-size:16px}.export-panel{margin:14px 0;padding:13px;background:#fffdf6;border:1px solid var(--line);border-radius:5px}.export-panel p{margin:7px 0;font-size:12px}.export-panel img{display:block;max-width:100%;height:auto;margin-top:9px;user-select:auto;-webkit-touch-callout:default}.export-panel button,.export-panel a{display:inline-flex;align-items:center;padding:9px;margin-right:7px;font-size:13px}.export-panel a{color:var(--forest)}.export-panel button[hidden]{display:none}#importStatus{overflow-wrap:anywhere;min-height:1.45em}.print-confirm[hidden]{display:none}.print-confirm{margin-top:10px;padding:0 12px}@media(max-width:760px){.layout{display:flex;flex-direction:column;gap:14px}.layout>*{width:100%}.settings{display:contents}.settings>section{width:100%;order:2;padding:13px 14px!important;border:1px solid var(--line)!important;border-radius:6px;margin:0;background:var(--card)}.settings>section:first-child{order:0}.preview{order:1}.settings input[type=text],.settings textarea,.settings select{font-size:16px}}
+.inkhelp{display:block;font-size:11px;color:var(--soft);margin:-3px 0 10px}
 </style></head>
-<body><main class="shell"><header class="masthead"><div class="kicker">The postcard workshop</div><h1>Linen Postcard Studio</h1><p>Turn an ordinary photo into a 6 × 4 in. linen-era postcard.</p></header><p id="bootNote" class="boot-note">The editor needs a full browser. If this note stays visible, the attachment preview did not start the app. Download it and open in desktop Chrome or Edge. Opening an HTML preview in Files may show the design without running the editor.</p>
+<body><main class="shell"><header class="masthead"><div class="kicker">The postcard workshop</div><h1>Linen Postcard Studio</h1><p>Redraw an ordinary photo as a 6 × 4 in. linen-era postcard.</p></header><p id="bootNote" class="boot-note">The editor needs a full browser. If this note stays visible, the attachment preview did not start the app. Download it and open in desktop Chrome or Edge. Opening an HTML preview in Files may show the design without running the editor.</p>
 <div class="layout"><section class="preview" aria-label="Postcard preview"><div class="topbar"><div class="tabs" aria-label="Preview side"><button id="frontTab" type="button" aria-pressed="true">Front</button><button id="backTab" type="button" aria-pressed="false">Back</button></div><button id="compare" type="button" aria-pressed="false">See original</button></div><div class="mat" id="mat"><canvas id="front" width="1800" height="1200" role="img" aria-label="Linen postcard front"></canvas><canvas id="back" width="1800" height="1200" role="img" aria-label="Postcard back with message lines, address lines and stamp box" hidden></canvas></div><div class="caption"><span id="caption">Sample photo</span><span>6 × 4 in. &nbsp; / &nbsp; 1800 × 1200 px</span></div><div class="actions"><button class="primary" id="save" type="button">Save front PNG</button><button id="print" type="button">Print postcard</button></div><button class="print-confirm primary" id="printConfirm" type="button" hidden>Open print dialog</button><section class="export-panel" id="exportPanel" aria-label="Exported postcard" hidden><strong id="exportHeading"></strong><p id="exportHelp">Use Download PNG to keep the image. On a phone, you can also touch and hold the image.</p><button id="exportShare" type="button" hidden>Save or share PNG</button><a id="exportDownload" download>Download PNG</a><button id="exportClose" type="button">Close</button><img id="exportImage" alt="Exported postcard"></section><p class="hints" id="printnote">Prints on US Letter. Choose 100% scale and turn off headers and footers.</p><p class="small" id="status" role="status" aria-live="polite"></p></section>
 <aside class="settings" aria-label="Postcard controls"><section><div class="step">01 / Your photo</div><h2>Start with a photo</h2><div class="upload-row"><label class="picker" for="file"><span>Choose photo</span><input id="file" type="file" accept="image/*,.heic,.heif" aria-label="Choose photo"></label><select id="sampleSelect" aria-label="Try a sample"><option value="">Samples</option><option value="day">Golden Gate</option><option value="night">Fordyce at night</option></select></div><p class="small">Choose from your photos or files. You can also drop a photo onto the preview if your browser supports it.</p><p class="small" id="importStatus" role="status" aria-live="polite"></p></section>
-<section><div class="step">02 / Ink &amp; cloth</div><h2>Choose a finish</h2><div class="preset" aria-label="Ink style"><button type="button" data-look="classic" aria-pressed="true"><span class="swatch petrol"></span>Paris Daylight</button><button type="button" data-look="sun" aria-pressed="false"><span class="swatch amber"></span>Florida Coast</button><button type="button" data-look="pine" aria-pressed="false"><span class="swatch sage"></span>Garden Green</button><button type="button" data-look="night" aria-pressed="false"><span class="swatch midnight"></span>Night Main Street</button></div><label class="field" for="linen">Linen texture <output class="value" for="linen" id="linenValue">55%</output></label><input type="range" id="linen" value="55" min="0" max="100"><details><summary>Adjust crop</summary><label class="field" for="zoom">Zoom <output class="value" for="zoom" id="zoomValue">1.0×</output></label><input type="range" id="zoom" value="100" min="100" max="220"><div class="pair"><div><label class="field" for="panX">Left / right</label><input type="range" id="panX" min="0" max="100" value="50"></div><div><label class="field" for="panY">Up / down</label><input type="range" id="panY" min="0" max="100" value="50"></div></div><button type="button" id="reset" style="padding:0 10px">Reset crop</button></details></section>
+<section><div class="step">02 / Ink &amp; cloth</div><h2>Choose a finish</h2><div class="preset" aria-label="Ink style"><button type="button" data-look="classic" aria-pressed="true"><span class="swatch petrol"></span>Paris Daylight</button><button type="button" data-look="sun" aria-pressed="false"><span class="swatch amber"></span>Florida Coast</button><button type="button" data-look="pine" aria-pressed="false"><span class="swatch sage"></span>Garden Green</button><button type="button" data-look="night" aria-pressed="false"><span class="swatch midnight"></span>Night Main Street</button></div><label class="field" for="illustration">Illustrated ink <output class="value" for="illustration" id="illustrationValue">100%</output></label><input type="range" id="illustration" value="100" min="0" max="100" aria-describedby="illustrationHelp"><small id="illustrationHelp" class="inkhelp">Lower for more photo detail. The linen slider controls the paper separately.</small><label class="field" for="linen">Linen texture <output class="value" for="linen" id="linenValue">55%</output></label><input type="range" id="linen" value="55" min="0" max="100"><details><summary>Adjust crop</summary><label class="field" for="zoom">Zoom <output class="value" for="zoom" id="zoomValue">1.0×</output></label><input type="range" id="zoom" value="100" min="100" max="220"><div class="pair"><div><label class="field" for="panX">Left / right</label><input type="range" id="panX" min="0" max="100" value="50"></div><div><label class="field" for="panY">Up / down</label><input type="range" id="panY" min="0" max="100" value="50"></div></div><button type="button" id="reset" style="padding:0 10px">Reset crop</button></details></section>
 <section><div class="step">03 / The card</div><h2>Make it yours</h2><label class="field" for="border">Edge</label><select id="border"><option value="border">Ivory caption edge</option><option value="gold">Golden caption edge</option><option value="bleed">Edge to edge</option></select><label class="field" for="title">Caption <span class="value">Optional</span></label><input id="title" type="text" maxlength="56" placeholder="e.g. May River, Bluffton, S.C." autocomplete="off"><label class="check"><input type="checkbox" id="includeBack"> Include the back when printing</label><details id="messageOptions"><summary>Write on the back</summary><label class="field" for="message">Message <span class="value">Optional</span></label><textarea id="message" maxlength="160" placeholder="A short note from wherever you are" rows="2"></textarea><p class="small">Leave it blank for handwritten lines. Long notes may shrink to fit.</p></details></section></aside></div>
 <footer class="foot"><span>Photos stay in your browser. No uploads, accounts or storage.</span><span id="credit">Sample: <a href="https://npgallery.nps.gov/AssetDetail/01887DA8-155D-4519-3EA202102F220DCD" target="_blank" rel="noreferrer">Golden Gate / NPS</a> · <a href="https://npgallery.nps.gov/AssetDetail/9a5ba0f6-221b-4581-ae6b-342384332cd2" target="_blank" rel="noreferrer">Fordyce / Calvin Smith, NPS</a> · public domain</span></footer></main><div id="printarea" aria-hidden="true"></div>
 <script>
@@ -114,30 +115,113 @@ const appleTouch=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platf
 let pendingExport=null, pendingURL=null;
 const $=id=>document.getElementById(id), C=$('front'), B=$('back'), c=C.getContext('2d',{willReadFrequently:true}), b=B.getContext('2d'), W=1800,H=1200;
 let photo=null,look='classic', side='front', original=false, activeName='Sample photo', demoMode=true, tick=0, loadId=0, dirty=true;
-const presets={classic:{sat:1.44,contrast:1.15,fade:.07,r:7,g:1,b:-6,cyan:.23},sun:{sat:1.37,contrast:1.09,fade:.10,r:5,g:5,b:-4,cyan:.43},pine:{sat:1.30,contrast:1.11,fade:.08,r:3,g:6,b:-8,cyan:.22},night:{sat:1.42,contrast:1.18,fade:.05,r:5,g:0,b:-3,cyan:.02}};
 const clamp=(v,a=0,z=255)=>Math.max(a,Math.min(z,v));
 function rand(v){v=Math.imul(v^(v>>>16),0x45d9f3b);v=Math.imul(v^(v>>>16),0x45d9f3b);return ((v^(v>>>16))>>>0)/4294967296;}
 const lx=new Float32Array(W), ly=new Float32Array(H), gx=new Float32Array(W), gy=new Float32Array(H);
 for(let x=0;x<W;x++){lx[x]=Math.sin(x*1.02)*.76+Math.sin(x*.51)*.24;gx[x]=rand(x+887)*2-1;}
 for(let y=0;y<H;y++){ly[y]=Math.sin(y*1.07)*.73+Math.sin(y*.56)*.27;gy[y]=rand(y+98871)*2-1;}
-function colorize(x,y,w,h){
- const p=presets[look], night=look==='night', coast=look==='sun', g=+$('linen').value/100, im=c.getImageData(x,y,w,h), a=im.data;
- for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){
-  let r=a[k],v=a[k+1],u=a[k+2],l=r*.2126+v*.7152+u*.0722, light=l/255, shadow=1-light, skin=r>v+15&&v>u+6&&r>100, s=skin?1+(p.sat-1)*.58:p.sat;
-  let base=(((light-.5)*p.contrast+.5)*(1-p.fade)+p.fade*.65)*255;
-  let xx=x+i,yy=y+j, n=g*(lx[xx]*3.4+ly[yy]*3.2+lx[xx]*ly[yy]*(3.8+rand(xx+yy*W)*3)+gx[xx]*2.1+gy[yy]*1.7+(rand(xx+yy*W+177)-.5)*6.8), nx=(i/w-.5)*2,ny=(j/h-.5)*2;
-  const edge=Math.max(0,nx*nx+ny*ny-.67)*(1+g*2), blues=Math.max(0,u-r)*p.cyan;
-  const amber=night?clamp((Math.min(r,v)-u)/85,0,1)*clamp((light-.22)*1.7,0,1):0;
-  const brick=night?clamp((r-Math.max(v,u))/80,0,1)*clamp(light*2,0,1):0;
-  const warm=coast?clamp((r-u)/78,0,1)*clamp((light-.19)*2.5,0,1):0, leaf=coast?clamp((v-u)/95,0,1)*clamp((v-r+16)/60,0,1):0;
-  const deep=night?Math.pow(shadow,1.75)*(1-.7*brick-.7*amber):0;
-  // Slightly compress adjacent color tones before the stock emboss, leaving detail in the ink.
-  const snap=t=>t+(Math.round(t/8)*8-t)*.31;
-  a[k]=clamp(snap(base+(r-l)*s+p.r*(.55+light*.45)-blues*.31+amber*21+brick*16-deep*14+warm*13-leaf*7)+n-edge);
-  a[k+1]=clamp(snap(base+(v-l)*s+p.g+blues*.58+amber*12-brick*4-deep*10+leaf*13)+n-edge);
-  a[k+2]=clamp(snap(base+(u-l)*s+p.b*(.55+light*.28)+shadow*3-blues*.18-amber*13-brick*6+deep*15-warm*3-leaf*5)+n*.95-edge);
+// Four sets of period inks. Each family has six tonal plates, from trap shadow to paper highlight.
+const ramps={
+ midnight:['1d233a','292c49','45425c','745e70','b68f90','f2d6a9'],
+ dusk:['17243f','203251','304466','4c6190','879abb','dfccd0'],
+ blue:['203a53','285677','377c9e','46a0ba','71bbcf','c1dcd3'],
+ sky:['294b70','326689','3b88aa','51a8bf','79c1d2','bbddd7'],
+ gulf:['244442','346762','398d85','57afa3','89c9b0','c9ddc0'],
+ teal:['203c3a','325b5b','398381','58a79c','89c4ae','c9ddc6'],
+ leaf:['293b30','45563b','617139','858746','aca05b','ded09a'],
+ garden:['223a32','38583e','537f49','719a56','9bb776','d4d6a8'],
+ brick:['392c37','633b42','9a4e48','bf6853','d78e6b','f0ba93'],
+ coral:['4b343d','7c484d','b65d56','d67964','e9a184','f6c6a5'],
+ amber:['4d3435','805041','b97a42','dc9e50','f7c465','f9e49b'],
+ flame:['523339','87503b','be783b','e3a348','ffd05a','ffe896'],
+ ochre:['443b3e','655449','8f6d51','b18c60','ccab77','efdbad'],
+ stone:['33343f','55515d','777077','a29b8c','c5bca4','eee0bd'],
+ ivory:['393d44','5c656b','828887','aeb5a8','d2d3b7','f5e5c0']
+};
+for(const key of Object.keys(ramps))ramps[key]=ramps[key].map(c=>[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4),16)]);
+const mix=(a,b,t)=>a+(b-a)*t, unit=x=>Math.max(0,Math.min(1,x));
+const smooth=(a,b,v)=>{const t=unit((v-a)/(b-a));return t*t*(3-2*t);};
+const lum=(r,g,b)=>.24*r+.64*g+.12*b;
+let small=null,plate=null,plateKey='';
+function plateImage(x,y,w,h,key){
+ if(key===plateKey&&plate)return;
+ if(!small)small=document.createElement('canvas');if(!plate)plate=document.createElement('canvas');
+ const m=468,n=Math.round(h*m/w), count=m*n;small.width=plate.width=m;small.height=plate.height=n;
+ const sc=small.getContext('2d',{willReadFrequently:true}), pc=plate.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(C,x,y,w,h,0,0,m,n);
+ const raw=sc.getImageData(0,0,m,n).data, out=pc.createImageData(m,n), dst=out.data;
+ let f=Float32Array.from(raw), q=new Float32Array(raw.length);
+ // Selective diffusion removes tiny photo detail without smearing across walls, rooflines or faces.
+ for(const d of [1,2,3,2,1]){
+  for(let j=0,i=0;j<n;j++)for(let a=0;a<m;a++,i+=4){
+   const r=f[i],g=f[i+1],b=f[i+2];let rr=r*1.5,gg=g*1.5,bb=b*1.5,ww=1.5;
+   const L=a>=d?i-4*d:i,R=a+d<m?i+4*d:i,T=j>=d?i-4*d*m:i,D=j+d<n?i+4*d*m:i;
+   for(let t=0;t<4;t++){let k=t===0?L:t===1?R:t===2?T:D;const err=(Math.abs(f[k]-r)+Math.abs(f[k+1]-g)+Math.abs(f[k+2]-b));let wt=Math.max(0,1-err/125);wt*=wt;rr+=f[k]*wt;gg+=f[k+1]*wt;bb+=f[k+2]*wt;ww+=wt;}
+   q[i]=rr/ww;q[i+1]=gg/ww;q[i+2]=bb/ww;
+  } const t=f;f=q;q=t;
  }
- c.putImageData(im,x,y);
+ const Y=new Float32Array(count);
+ for(let k=0;k<count;k++)Y[k]=lum(f[k*4],f[k*4+1],f[k*4+2]);
+ const night=look==='night', coast=look==='sun', garden=look==='pine';
+ // Select recolorable sky by connectivity from the upper edge, not by color alone.
+ const sky=new Uint8Array(count), queue=new Int32Array(count);let head=0,tail=0;
+ function skySeed(i){if(sky[i])return;const v=i*4,r=f[v],g=f[v+1],b=f[v+2],y=(i/m|0)/n;
+  const spread=Math.max(r,g,b)-Math.min(r,g,b), cool=b>=r-7&&b>=g-12;
+  if(y>.86||Y[i]<(night?35:91)||(!cool&&spread>(Y[i]>144?49:29))||(!cool&&r-g>31))return;
+  if(night&&!(b>r+6&&g>r+1))return;
+  sky[i]=1;queue[tail++]=i;
+ }
+ for(let i=0;i<m;i++)skySeed(i);
+ while(head<tail){const i=queue[head++],a=i%m;if(a)skySeed(i-1);if(a+1<m)skySeed(i+1);if(i>=m)skySeed(i-m);if(i+m<count)skySeed(i+m);}
+ for(let j=0,k=0;j<n;j++)for(let a=0;a<m;a++,k++){
+  const v=k*4,r=f[v],g=f[v+1],b=f[v+2],l=Y[k],c=Math.max(r,g,b)-Math.min(r,g,b), yn=j/n;
+  const cool=smooth(7,32,Math.max(g,b)-r), blue=smooth(5,28,b-g), green=smooth(2,24,g-r+Math.min(15,(g-b)*.24)), red=smooth(7,37,r-g), warm=smooth(10,38,Math.min(r,g)-b);
+  const ysky=(1-smooth(.36,.65,yn))*smooth(15,58,l);let bank=night?ramps.midnight:ramps.stone, alpha=0, accent=bank;
+  if(cool>.12){
+   if(blue>.1){accent=night?ramps.dusk:(ysky>.24?ramps.sky:ramps.blue);alpha=cool*mix(.77,1,blue);}
+   else {accent=green>.42&&b<g-14?(coast||garden?ramps.garden:ramps.leaf):(coast?ramps.gulf:ramps.teal);alpha=cool;}
+  }
+  if(g>b+14&&Math.abs(r-g)<33&&l<185&&g>r*.90&&g-b>(r-g)*1.1){accent=coast||garden?ramps.garden:ramps.leaf;alpha=Math.max(alpha,smooth(14,42,g-b));}
+  if(warm>.12&&r>=g*.9&&g>b+8&&!(g>r-11&&g-b>r-g+15&&l<172&&!night)){
+   accent=night?ramps.flame:(red>.65?(coast?ramps.coral:ramps.brick):red>.20&&l<158?ramps.ochre:ramps.amber);
+   alpha=Math.max(alpha,warm*(night?.99:.92));
+  }
+  if(red>.24&&r>b+17&&r-g>(g-b)*.58){accent=coast?ramps.coral:ramps.brick;alpha=Math.max(alpha,red);}
+  
+  if(!night&&l>170&&c<18)bank=ramps.ivory;
+  const tone=night?Math.pow(unit((l-3)/244),.77)*5:Math.pow(unit((l-8)/237),1.13)*5;
+  const t=Math.min(4.999,tone),i=Math.floor(t),fpart=t-i,flat=smooth(.36,.62,fpart)*.93+fpart*.07;
+  const up=k-(j>0?m:0),down=k+(j<n-1?m:0),left=a>0?k-1:k,right=a<m-1?k+1:k;
+  const ex=Y[right]-Y[left],ey=Y[down]-Y[up],grad=Math.abs(ex)+Math.abs(ey)*.92;
+  const valley=Math.max(0,(Y[left]+Y[right]+Y[up]+Y[down])*.25-l);
+  // Etched keyline is lighter than black and concentrates on coherent, contrasting edges.
+  const ink=(smooth(17,96,grad)*.41+smooth(7,45,valley)*.21)*(l<245?1:.74);
+  const coverage=(sky[k]*4+sky[left]+sky[right]+sky[up]+sky[down])/8;
+  const skyMix=coverage*(sky[k]?1:.28)*(1-smooth(.60,.84,yn));
+  const horizon=smooth(.11,.64,yn), cloud=smooth(173,238,l)*smooth(.14,.67,yn);
+  const zenith=night?[32,49,82]:coast?[61,160,175]:[64,154,185];
+  const haze=night?[116,123,149]:[160,208,207], cream=night?[157,149,167]:[235,224,191];
+  for(let h=0;h<3;h++){
+   const neutral=mix(bank[i][h],bank[i+1][h],flat),color=mix(accent[i][h],accent[i+1][h],flat);
+   const inkRGB=h===0?30:h===1?35:48;const sk=mix(mix(zenith[h],haze[h],horizon),cream[h],cloud*.93)+Math.min(15,Math.max(-18,(l-153)*.15));dst[v+h]=mix(mix(mix(neutral,color,alpha),sk,skyMix),inkRGB,ink*(1-skyMix*.60));
+  }dst[v+3]=255;
+ }
+ pc.putImageData(out,0,0);plateKey=key;
+}
+function colorize(x,y,w,h,key){
+ const amount=+$('illustration').value/100,g=+$('linen').value/100;
+ if(amount){
+  plateImage(x,y,w,h,key);c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';c.globalAlpha=amount;c.drawImage(plate,x,y,w,h);c.restore();
+ }
+ if(!g&&!amount)return;
+ const im=c.getImageData(x,y,w,h), a=im.data;
+ for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){
+  const xx=x+i,yy=y+j,d=1-lum(a[k],a[k+1],a[k+2])/255;
+  // Dark ink dots rotate across the linen threads; radius grows with ink coverage.
+  const px=((xx+.38*yy)/8.8)%1-.5,py=((yy-.38*xx)/8.8+100)%1-.5;
+  const dot=unit((.039+d*.104-px*px-py*py)*15)*amount*(4+d*23);
+  const fiber=g*(lx[xx]*4.5+ly[yy]*4.75+lx[xx]*ly[yy]*(7.5+d*5)+gx[xx]*1.55+gy[yy]*2.05+(rand(xx+yy*W+177)-.5)*4.8);
+  a[k]+=fiber-dot;a[k+1]+=fiber-dot*.94;a[k+2]+=fiber-dot*.65;
+ } c.putImageData(im,x,y);
 }
 function paper(ctx,amount){const img=ctx.createImageData(W,H), d=img.data;for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){let v=(lx[x]*.9+ly[y]*.85+lx[x]*ly[y]*1.6+(rand(x+y*W+371)-.5)*2.1)*amount, e=((x/W-.5)**2+(y/H-.5)**2)*4;d[k]=246+v-e;d[k+1]=242+v-e*1.4;d[k+2]=224+v-e*2.2;d[k+3]=255;}ctx.putImageData(img,0,0);}
 let stock=null; function base(ctx){if(!stock){stock=document.createElement('canvas');stock.width=W;stock.height=H;paper(stock.getContext('2d'),.74);}ctx.drawImage(stock,0,0);}
@@ -150,7 +234,7 @@ function drawFront(unfiltered=false){
  base(c);if(gold){c.fillStyle='#e5b74f74';c.fillRect(0,0,W,H);} const zoom=+$('zoom').value/100, scale=Math.max(w/photo.width,h/photo.height)*zoom, dw=photo.width*scale,dh=photo.height*scale;
  const ox=(w-dw)*(+$('panX').value/100), oy=(h-dh)*(+$('panY').value/100);
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(photo,x+ox,y+oy,dw,dh);c.restore();
- if(!unfiltered) colorize(x,y,w,h);
+ if(!unfiltered) colorize(x,y,w,h,[loadId,look,x,y,w,h,zoom,ox,oy].join(':'));
  if(caption){c.save();c.textAlign=gold?'center':'right';c.textBaseline='middle';fitCaption(caption,W-160,inset?38:43);
   if(!inset){const ty=86,tx=W-57; c.lineWidth=4;c.strokeStyle='#22222bba';c.strokeText(caption,tx,ty);c.fillStyle='#fffae6';c.fillText(caption,tx,ty);}
   else{c.fillStyle=gold?'#382e24':'#303648';c.fillText(caption,gold?W/2:W-101,35);}c.restore();}
@@ -204,7 +288,7 @@ function useSample(v){const night=v==='night';document.querySelector(`[data-look
 $('mat').addEventListener('dragover',ev=>{ev.preventDefault();$('mat').classList.add('drag');});$('mat').addEventListener('dragleave',()=> $('mat').classList.remove('drag'));$('mat').addEventListener('drop',ev=>{ev.preventDefault();$('mat').classList.remove('drag');openFile(ev.dataTransfer.files[0]);});
 $('frontTab').addEventListener('click',()=>{side='front';render();});$('backTab').addEventListener('click',()=>{side='back';original=false;setStatus('');render();});$('compare').addEventListener('click',()=>{original=!original;render();});$('save').addEventListener('click',download);$('print').addEventListener('click',printCard);
 for(const bt of document.querySelectorAll('[data-look]'))bt.addEventListener('click',()=>{look=bt.dataset.look;original=false;side='front';for(const other of document.querySelectorAll('[data-look]'))other.setAttribute('aria-pressed',String(other===bt));render();});
-['linen','zoom','panX','panY','border','title'].forEach(id=>$(id).addEventListener('input',()=>{side='front';original=false;$('linenValue').value=$('linen').value+'%';$('zoomValue').value=(+$('zoom').value/100).toFixed(1)+'×';render();}));
+['illustration','linen','zoom','panX','panY','border','title'].forEach(id=>$(id).addEventListener('input',()=>{side='front';original=false;$('illustrationValue').value=$('illustration').value+'%';$('linenValue').value=$('linen').value+'%';$('zoomValue').value=(+$('zoom').value/100).toFixed(1)+'×';render();}));
 $('message').addEventListener('input',()=>{side='back';render();});$('reset').addEventListener('click',()=>{defaults();side='front';render();});
 $('includeBack').addEventListener('change',()=>{$('printnote').textContent=$('includeBack').checked?'Prints front and back on separate US Letter pages. Use 100% scale and turn off headers and footers.':'Prints on US Letter. Choose 100% scale and turn off headers and footers.';});
 $('bootNote').hidden=true;show();useSample('day');
