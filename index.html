@@ -142,20 +142,172 @@ for(const key of Object.keys(ramps))ramps[key]=ramps[key].map(c=>[parseInt(c.sli
 const mix=(a,b,t)=>a+(b-a)*t, unit=x=>Math.max(0,Math.min(1,x));
 const smooth=(a,b,v)=>{const t=unit((v-a)/(b-a));return t*t*(3-2*t);};
 const lum=(r,g,b)=>.24*r+.64*g+.12*b;
+// Clean the ink separation into contiguous printable shapes, not a recolored photo.
+function mergeIslands(labels,w,h,colors,minimum){
+ const n=labels.length,seen=new Uint8Array(n),q=new Int32Array(n),hist=new Int32Array(colors.length),Y=colors.map(p=>lum(...p));
+ for(let start=0;start<n;start++){
+  if(seen[start])continue;const id=labels[start];let first=0,last=1;seen[start]=1;q[0]=start;hist.fill(0);
+  while(first<last){const i=q[first++],x=i%w, L=x?i-1:-1,R=x+1<w?i+1:-1,T=i>=w?i-w:-1,B=i+w<n?i+w:-1;
+   for(let t=0;t<4;t++){const k=t===0?L:t===1?R:t===2?T:B;if(k<0)continue;const v=labels[k];if(v!==id){hist[v]++;continue;}if(!seen[k]){seen[k]=1;q[last++]=k;}}
+  }
+  const isYellow=(colors[id][0]>185&&colors[id][1]>145&&colors[id][2]<130);
+  if(last>=minimum||(isYellow&&last>=3))continue;
+  let best=id,score=0;for(let j=0;j<hist.length;j++){const n=hist[j]/(1+Math.abs(Y[id]-Y[j])*.016);if(n>score){score=n;best=j;}}
+  if(best!==id)for(let k=0;k<last;k++)labels[q[k]]=best;
+ }
+}
+// Douglas-Peucker on the perimeter removes pixel steps and leaves long clean perspective lines.
+function simplifyPoints(points,stride,epsilon){
+ if(points.length<6)return points;const keep=new Uint8Array(points.length);keep[0]=keep[points.length-1]=1;
+ const stack=[0,points.length-1], e=epsilon*epsilon;
+ while(stack.length){const b=stack.pop(),a=stack.pop(), A=points[a],B=points[b];const x=A%stride,y=A/stride|0,dx=B%stride-x,dy=(B/stride|0)-y, dd=dx*dx+dy*dy;let pick=-1,best=e;
+  for(let i=a+1;i<b;i++){const p=points[i],ux=p%stride-x,uy=(p/stride|0)-y,t=dd?unit((dx*ux+dy*uy)/dd):0, d=(ux-t*dx)**2+(uy-t*dy)**2;if(d>best){best=d;pick=i;}}
+  if(pick>=0){keep[pick]=1;stack.push(a,pick,pick,b);}
+ }return points.filter((p,i)=>keep[i]);
+}
+function traceShapes(labels,m,n,colors,space,ctx){
+ const sw=m+1,edges=new Int16Array(sw*(n+1)*4),delta=[1,sw,-1,-sw];edges.fill(-1);
+ for(let y=0,p=0;y<n;y++)for(let x=0;x<m;x++,p++){
+  const own=labels[p],v=y*sw+x;
+  if(!y||labels[p-m]!==own)edges[v*4]=own;
+  if(x+1===m||labels[p+1]!==own)edges[(v+1)*4+1]=own;
+  if(y+1===n||labels[p+m]!==own)edges[(v+1+sw)*4+2]=own;
+  if(!x||labels[p-1]!==own)edges[(v+sw)*4+3]=own;
+ }
+ const fills=colors.map(()=>new Path2D()), lines=colors.map(()=>new Path2D());
+ for(let e=0;e<edges.length;e++){
+  if(edges[e]<0)continue;const id=edges[e],start=e>>2;let v=start,dir=e%4,points=[],limit=edges.length;
+  for(let k=0;k<limit;k++){
+   points.push(v);edges[v*4+dir]=-1;v+=delta[dir];if(v===start)break;
+   let next=-1;for(const turn of [1,0,3,2]){const d=(dir+turn)%4;if(edges[v*4+d]===id){next=d;break;}}
+   if(next<0)break;dir=next;
+  }
+  if(points.length<4||v!==start)continue;
+  let area=0;for(let i=0,j=points.length-1;i<points.length;j=i++)area+=(points[j]%sw)*(points[i]/sw|0)-(points[i]%sw)*(points[j]/sw|0);
+  points.push(points[0]);const simplified=simplifyPoints(points,sw,space.has(id)?.84:1.00);if(simplified.length<4)continue;simplified.pop();
+  function contour(path, soften){
+   const pts=simplified.map(p=>[p%sw,p/sw|0]);const z=pts.length;
+   // Tiny controlled rounding only; keep the recognizable sharp rooflines and windows.
+   for(let i=0;i<z;i++){
+    const A=pts[(i+z-1)%z],B=pts[i],D=pts[(i+1)%z], t=Math.min(soften,Math.hypot(A[0]-B[0],A[1]-B[1])*.25),u=Math.min(soften,Math.hypot(D[0]-B[0],D[1]-B[1])*.25);
+    const l=Math.hypot(A[0]-B[0],A[1]-B[1])||1,r=Math.hypot(D[0]-B[0],D[1]-B[1])||1;
+    const bx=mix(B[0],A[0],t/l),by=mix(B[1],A[1],t/l),dx=mix(B[0],D[0],u/r),dy=mix(B[1],D[1],u/r);
+    if(!i)path.moveTo(bx,by);else path.lineTo(bx,by);path.quadraticCurveTo(B[0],B[1],dx,dy);
+   }path.closePath();
+  }
+  contour(fills[id],space.has(id)?1.15:.62);
+  if(Math.abs(area)>40&&!space.has(id)&&simplified.length>=4)contour(lines[id],.57);
+ }
+ // Flow paper-colored sky as a separate plate. No original pixels are copied into the trace.
+ const night=look==='night',coast=look==='sun';
+ const skyColors=night?['#202636','#313d52','#616b7b','#d5c7b0']:coast?['#3f99a4','#81c0b9','#aad4cb','#f1dfb2']:['#438ea4','#77bace','#afd3cc','#f4e1b8'];
+ ctx.fillStyle=night?'#222638':'#e5d3a3';ctx.fillRect(0,0,m,n);
+ for(let id=0;id<colors.length;id++){
+  const cl=colors[id],col=`rgb(${cl[0]},${cl[1]},${cl[2]})`;
+  if(space.has(id)){
+   if(id>=colors.length-2)ctx.fillStyle=ctx.strokeStyle=skyColors[3];
+   else{const gradient=ctx.createLinearGradient(0,0,0,n*.81);gradient.addColorStop(0,skyColors[0]);gradient.addColorStop(.46,skyColors[1]);gradient.addColorStop(.72,skyColors[2]);gradient.addColorStop(1,night?skyColors[2]:skyColors[3]);ctx.fillStyle=ctx.strokeStyle=gradient;}
+  }else ctx.fillStyle=ctx.strokeStyle=col;
+  ctx.lineJoin='round';ctx.lineWidth=.72;ctx.stroke(fills[id]);ctx.fill(fills[id],'evenodd');
+ }
+ for(let id=0;id<lines.length;id++){
+  const cl=colors[id], l=lum(...cl);if(l<32)continue;
+  const s=l>155?.30:l>92?.27:.19;
+  ctx.lineWidth=l>160?.55:.66;ctx.strokeStyle=`rgba(${night?25:51},${night?26:42},${night?39:41},${s})`;ctx.stroke(lines[id]);
+ }
+}
+// Trace long, stable edges separately from the color plates. Skips short speckles and brick grain.
+function drawKeylines(raw,smoothL,labels,w,h,ctx){
+ const size=w*h,L=new Float32Array(size),B=new Float32Array(size),G=new Float32Array(size),dir=new Uint8Array(size),thin=new Uint8Array(size),used=new Uint8Array(size);
+ for(let k=0;k<size;k++)L[k]=lum(raw[k*4],raw[k*4+1],raw[k*4+2]);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x;B[k]=L[k]*.52+(L[k-1]+L[k+1]+L[k-w]+L[k+w])*.12;}
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const k=y*w+x,gx=(B[k+1]-B[k-1])*.63+(B[k+w+1]-B[k+w-1]+B[k-w+1]-B[k-w-1])*.185,gy=(B[k+w]-B[k-w])*.63+(B[k+w+1]-B[k-w+1]+B[k+w-1]-B[k-w-1])*.185;
+  G[k]=Math.hypot(gx,gy);const X=Math.abs(gx),Y=Math.abs(gy);dir[k]=Y<=.46*X?0:X<=.46*Y?1:gx*gy>0?2:3;
+ }
+ const step=[1,w,w+1,w-1],hood=[-w-1,-w,-w+1,-1,1,w-1,w,w+1],isNight=look==='night';
+ for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){
+  const k=y*w+x,r=G[k],d=step[dir[k]];if(r>=(isNight?9.5:7.8)&&r>=G[k-d]&&r>=G[k+d])thin[k]=1;
+ }
+ const degree=k=>{let n=0;for(const v of hood)if(thin[k+v]&&!used[k+v])n++;return n;};
+ const light=new Path2D(),medium=new Path2D(),dark=new Path2D();
+ function walk(start){
+  if(used[start]||!thin[start])return;
+  const path=[start];let k=start,prev=-1,total=G[start],lt=smoothL[start],d=0;
+  used[k]=1;
+  while(path.length<650){
+   let next=-1, best=-Infinity;
+   const ax=prev>=0?k%w-prev%w:0,ay=prev>=0?(k/w|0)-(prev/w|0):0;
+   for(const offset of hood){const i=k+offset;if(used[i]||!thin[i])continue;const bx=i%w-k%w,by=(i/w|0)-(k/w|0);const direct=ax*bx+ay*by;
+    const cost=G[i]*.035+direct*.65-(Math.abs(bx)+Math.abs(by)-1)*.1;if(cost>best){best=cost;next=i;}}
+   if(next<0)break;used[next]=1;path.push(next);prev=k;k=next;total+=G[k];lt+=smoothL[k];d+=labels[k]!==labels[prev]?1:0;
+  }
+  const len=path.length,mean=total/len,source=lt/len;
+  if(len<(isNight?8:10)||mean<(len>21?12.0:19.5))return;
+  const points=simplifyPoints(path,w,.80);if(points.length<2)return;
+  let lowx=w,highx=0,lowy=h,highy=0;for(const v of points){lowx=Math.min(lowx,v%w);highx=Math.max(highx,v%w);lowy=Math.min(lowy,v/w|0);highy=Math.max(highy,v/w|0);}
+  const span=Math.hypot(highx-lowx,highy-lowy);if(span<(isNight?6:9)||span/len<(isNight?.40:.46))return;
+  const ink=isNight&&source>130&&mean>36?light:mean>30?dark:medium;
+  const p=points[0];ink.moveTo(p%w+.5,(p/w|0)+.5);
+  for(let i=1;i<points.length;i++){const p=points[i];ink.lineTo(p%w+.5,(p/w|0)+.5);}
+ }
+ for(let k=0;k<size;k++)if(thin[k]&&degree(k)<=1)walk(k);
+ for(let k=0;k<size;k++)if(thin[k])walk(k);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle=isNight?'rgba(20,22,31,.54)':'rgba(51,40,44,.63)';ctx.lineWidth=.57;ctx.stroke(dark);
+ ctx.strokeStyle=isNight?'rgba(24,27,40,.30)':'rgba(58,42,38,.36)';ctx.lineWidth=.36;ctx.stroke(medium);
+ ctx.strokeStyle='rgba(250,216,151,.51)';ctx.lineWidth=.46;ctx.stroke(light);
+ // Preserve perspective lines by fitting actual edge runs, independently from the traced plate shapes.
+ const lines=new Path2D(), bins=90, span=Math.ceil(Math.hypot(w,h)), stride=2*span+1, votes=new Uint16Array(stride*bins), data=[];
+ const cos=Array.from({length:bins},(_,a)=>Math.cos(a*Math.PI/bins)),sin=cos.map((_,a)=>Math.sin(a*Math.PI/bins));
+ for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){
+  const k=y*w+x;if(!thin[k]||G[k]<(isNight?14:10))continue;
+  const gx=B[k+1]-B[k-1],gy=B[k+w]-B[k-w],base=Math.round(Math.atan2(gy,gx)*bins/Math.PI);
+  data.push([x+.5,y+.5,k]);
+  for(let d=-5;d<=5;d++){const a=(base+d+bins*2)%bins;const rho=Math.round(x*cos[a]+y*sin[a]);votes[a*stride+rho+span]++;}
+ }
+ const picks=[];for(let a=0;a<bins;a++)for(let r=1;r<stride-1;r++){const q=votes[a*stride+r];if(q>=11&&q>=votes[a*stride+r-1]&&q>=votes[a*stride+r+1])picks.push([q,a,r-span]);}picks.sort((a,b)=>b[0]-a[0]);
+ const accepted=[];
+ for(const [q,a,r] of picks.slice(0,100)){
+  if(accepted.some(([p,s])=>Math.abs(p-a)<4&&Math.abs(s-r)<3.5))continue;
+  const C=cos[a],S=sin[a];const runs=[];
+  for(const [x,y,k] of data){if(Math.abs(x*C+y*S-r)>.78)continue;runs.push(-x*S+y*C);}runs.sort((a,b)=>a-b);
+  let run=0,drew=false;
+  for(let i=1;i<=runs.length;i++)if(i===runs.length||runs[i]-runs[i-1]>3.7){const t0=runs[run],t1=runs[i-1],width=t1-t0;if(width>=(isNight?15:19)&&i-run>width*.40){lines.moveTo(r*C-t0*S,r*S+t0*C);lines.lineTo(r*C-t1*S,r*S+t1*C);drew=true;}run=i;}
+  if(drew)accepted.push([a,r]);if(accepted.length>=24)break;
+ }
+ ctx.strokeStyle=isNight?'rgba(23,26,38,.58)':'rgba(56,36,38,.53)';ctx.lineWidth=isNight?.65:.54;ctx.stroke(lines);
+}
+// A separate thin-line plate for sky silhouettes: retains suspension cables, antennas and winter branches.
+let fineSource=null;
+function skyKeyplate(x,y,w,h,labels,m,n,space,ctx){
+ if(!fineSource)fineSource=document.createElement('canvas');const a=m*2,b=n*2;
+ fineSource.width=a;fineSource.height=b;
+ const io=fineSource.getContext('2d',{willReadFrequently:true});io.imageSmoothingQuality='high';io.drawImage(C,x,y,w,h,0,0,a,b);
+ const src=io.getImageData(0,0,a,b).data,ink=io.createImageData(a,b),dst=ink.data;
+ const Y=new Float32Array(a*b);for(let k=0;k<Y.length;k++)Y[k]=lum(src[k*4],src[k*4+1],src[k*4+2]);
+ for(let j=3;j<b-3;j++)for(let i=3;i<a-3;i++){
+  const id=(j>>1)*m+(i>>1);if(!space.has(labels[id]))continue;const k=j*a+i,l=Y[k];if(l<35)continue;
+  let r=0;for(const d of [1,a,a+1,a-1]){const v=Math.min(Y[k+d*2],Y[k-d*2])-l;r=Math.max(r,v);}
+  if(r<6)continue;const v=k*4;dst[v]=52;dst[v+1]=48;dst[v+2]=57;dst[v+3]=smooth(7,36,r)*204;
+ }
+ io.putImageData(ink,0,0);ctx.drawImage(fineSource,0,0,m,n);
+}
+
 let small=null,plate=null,plateKey='';
 function plateImage(x,y,w,h,key){
  if(key===plateKey&&plate)return;
  if(!small)small=document.createElement('canvas');if(!plate)plate=document.createElement('canvas');
- const m=468,n=Math.round(h*m/w), count=m*n;small.width=plate.width=m;small.height=plate.height=n;
+ const m=278,n=Math.round(h*m/w), count=m*n;small.width=m;small.height=n;plate.width=w;plate.height=h;
  const sc=small.getContext('2d',{willReadFrequently:true}), pc=plate.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(C,x,y,w,h,0,0,m,n);
- const raw=sc.getImageData(0,0,m,n).data, out=pc.createImageData(m,n), dst=out.data;
+ const raw=sc.getImageData(0,0,m,n).data;
  let f=Float32Array.from(raw), q=new Float32Array(raw.length);
  // Selective diffusion removes tiny photo detail without smearing across walls, rooflines or faces.
- for(const d of [1,2,3,2,1]){
+ for(const d of [1,2,4,3,1]){
   for(let j=0,i=0;j<n;j++)for(let a=0;a<m;a++,i+=4){
    const r=f[i],g=f[i+1],b=f[i+2];let rr=r*1.5,gg=g*1.5,bb=b*1.5,ww=1.5;
    const L=a>=d?i-4*d:i,R=a+d<m?i+4*d:i,T=j>=d?i-4*d*m:i,D=j+d<n?i+4*d*m:i;
-   for(let t=0;t<4;t++){let k=t===0?L:t===1?R:t===2?T:D;const err=(Math.abs(f[k]-r)+Math.abs(f[k+1]-g)+Math.abs(f[k+2]-b));let wt=Math.max(0,1-err/125);wt*=wt;rr+=f[k]*wt;gg+=f[k+1]*wt;bb+=f[k+2]*wt;ww+=wt;}
+   for(let t=0;t<4;t++){let k=t===0?L:t===1?R:t===2?T:D;const err=(Math.abs(f[k]-r)+Math.abs(f[k+1]-g)+Math.abs(f[k+2]-b));let wt=Math.max(0,1-err/138);wt*=wt;rr+=f[k]*wt;gg+=f[k+1]*wt;bb+=f[k+2]*wt;ww+=wt;}
    q[i]=rr/ww;q[i+1]=gg/ww;q[i+2]=bb/ww;
   } const t=f;f=q;q=t;
  }
@@ -166,46 +318,39 @@ function plateImage(x,y,w,h,key){
  const sky=new Uint8Array(count), queue=new Int32Array(count);let head=0,tail=0;
  function skySeed(i){if(sky[i])return;const v=i*4,r=f[v],g=f[v+1],b=f[v+2],y=(i/m|0)/n;
   const spread=Math.max(r,g,b)-Math.min(r,g,b), cool=b>=r-7&&b>=g-12;
-  if(y>.86||Y[i]<(night?35:91)||(!cool&&spread>(Y[i]>144?49:29))||(!cool&&r-g>31))return;
+  if(y>.86||Y[i]<(night?35:y>.47?149:91)||(!cool&&spread>(Y[i]>144?49:29))||(!cool&&r-g>31))return;
   if(night&&!(b>r+6&&g>r+1))return;
   sky[i]=1;queue[tail++]=i;
  }
  for(let i=0;i<m;i++)skySeed(i);
  while(head<tail){const i=queue[head++],a=i%m;if(a)skySeed(i-1);if(a+1<m)skySeed(i+1);if(i>=m)skySeed(i-m);if(i+m<count)skySeed(i+m);}
+ const families=Object.values(ramps), colors=families.flat(), labels=new Uint16Array(count);
+ const SKY=colors.length, CLOUD=SKY+1, FOG=SKY+2, space=new Set([SKY,CLOUD,FOG]);
+ colors.push([70,154,179],[231,222,192],[155,198,194]);
  for(let j=0,k=0;j<n;j++)for(let a=0;a<m;a++,k++){
-  const v=k*4,r=f[v],g=f[v+1],b=f[v+2],l=Y[k],c=Math.max(r,g,b)-Math.min(r,g,b), yn=j/n;
-  const cool=smooth(7,32,Math.max(g,b)-r), blue=smooth(5,28,b-g), green=smooth(2,24,g-r+Math.min(15,(g-b)*.24)), red=smooth(7,37,r-g), warm=smooth(10,38,Math.min(r,g)-b);
-  const ysky=(1-smooth(.36,.65,yn))*smooth(15,58,l);let bank=night?ramps.midnight:ramps.stone, alpha=0, accent=bank;
-  if(cool>.12){
-   if(blue>.1){accent=night?ramps.dusk:(ysky>.24?ramps.sky:ramps.blue);alpha=cool*mix(.77,1,blue);}
-   else {accent=green>.42&&b<g-14?(coast||garden?ramps.garden:ramps.leaf):(coast?ramps.gulf:ramps.teal);alpha=cool;}
-  }
-  if(g>b+14&&Math.abs(r-g)<33&&l<185&&g>r*.90&&g-b>(r-g)*1.1){accent=coast||garden?ramps.garden:ramps.leaf;alpha=Math.max(alpha,smooth(14,42,g-b));}
-  if(warm>.12&&r>=g*.9&&g>b+8&&!(g>r-11&&g-b>r-g+15&&l<172&&!night)){
-   accent=night?ramps.flame:(red>.65?(coast?ramps.coral:ramps.brick):red>.20&&l<158?ramps.ochre:ramps.amber);
-   alpha=Math.max(alpha,warm*(night?.99:.92));
-  }
-  if(red>.24&&r>b+17&&r-g>(g-b)*.58){accent=coast?ramps.coral:ramps.brick;alpha=Math.max(alpha,red);}
-  
-  if(!night&&l>170&&c<18)bank=ramps.ivory;
-  const tone=night?Math.pow(unit((l-3)/244),.77)*5:Math.pow(unit((l-8)/237),1.13)*5;
-  const t=Math.min(4.999,tone),i=Math.floor(t),fpart=t-i,flat=smooth(.36,.62,fpart)*.93+fpart*.07;
-  const up=k-(j>0?m:0),down=k+(j<n-1?m:0),left=a>0?k-1:k,right=a<m-1?k+1:k;
-  const ex=Y[right]-Y[left],ey=Y[down]-Y[up],grad=Math.abs(ex)+Math.abs(ey)*.92;
-  const valley=Math.max(0,(Y[left]+Y[right]+Y[up]+Y[down])*.25-l);
-  // Etched keyline is lighter than black and concentrates on coherent, contrasting edges.
-  const ink=(smooth(17,96,grad)*.41+smooth(7,45,valley)*.21)*(l<245?1:.74);
-  const coverage=(sky[k]*4+sky[left]+sky[right]+sky[up]+sky[down])/8;
-  const skyMix=coverage*(sky[k]?1:.28)*(1-smooth(.60,.84,yn));
-  const horizon=smooth(.11,.64,yn), cloud=smooth(173,238,l)*smooth(.14,.67,yn);
-  const zenith=night?[32,49,82]:coast?[61,160,175]:[64,154,185];
-  const haze=night?[116,123,149]:[160,208,207], cream=night?[157,149,167]:[235,224,191];
-  for(let h=0;h<3;h++){
-   const neutral=mix(bank[i][h],bank[i+1][h],flat),color=mix(accent[i][h],accent[i+1][h],flat);
-   const inkRGB=h===0?30:h===1?35:48;const sk=mix(mix(zenith[h],haze[h],horizon),cream[h],cloud*.93)+Math.min(15,Math.max(-18,(l-153)*.15));dst[v+h]=mix(mix(mix(neutral,color,alpha),sk,skyMix),inkRGB,ink*(1-skyMix*.60));
-  }dst[v+3]=255;
+  const v=k*4,r=f[v],g=f[v+1],b=f[v+2],l=Y[k],ch=Math.max(r,g,b)-Math.min(r,g,b), yn=j/n;
+  const red=r-g, warm=g-b, blue=b-g, green=g-r;
+  let bank=night?(l<66?ramps.midnight:ramps.stone):ramps.stone;
+  if(night&&b>r+8&&l<120)bank=ramps.dusk;
+  else if(blue>7&&b>r+12)bank=ramps.blue;
+  else if(g>r+9&&g>b-8||g>b+19&&green>=-7&&l<172)bank=coast||garden?ramps.garden:ramps.leaf;
+  else if(g>r+11&&b>r+7)bank=coast?ramps.gulf:ramps.teal;
+  else if(red>14&&r>b+19&&red>warm*.55)bank=coast?ramps.coral:ramps.brick;
+  else if(warm>19&&r>b+22){bank=night?(l>137&&warm>26?ramps.flame:ramps.ochre):(l>170&&warm>30?ramps.amber:ramps.ochre);}
+  else if(!night&&ch<22&&l>163)bank=ramps.ivory;
+  if(night&&(bank===ramps.stone||bank===ramps.midnight)&&l<91&&yn>.42&&r>b+9)bank=ramps.ochre;
+  const offset=families.indexOf(bank)*6;
+  let t=night?l<43?0:l<70?1:l<105?2:l<142?3:l<191?4:5:l<37?0:l<70?1:l<111?2:l<153?3:l<201?4:5;
+  if(night&&bank===ramps.flame)t=l>183?5:4;
+  if(night&&bank===ramps.brick&&l>91&&t<4)t++;
+  const below=j+1<n?k+m:k, above=j?k-m:k;
+  if(sky[k]&&(!night||ch<65)){
+   labels[k]=SKY;
+  }else if(!night&&yn>.42&&l>161&&ch<33){labels[k]=FOG;}
+  else labels[k]=offset+t;
  }
- pc.putImageData(out,0,0);plateKey=key;
+ mergeIslands(labels,m,n,colors,17);mergeIslands(labels,m,n,colors,11);
+ pc.setTransform(w/m,0,0,h/n,0,0);traceShapes(labels,m,n,colors,space,pc);drawKeylines(raw,Y,labels,m,n,pc);skyKeyplate(x,y,w,h,labels,m,n,space,pc);plateKey=key;
 }
 function colorize(x,y,w,h,key){
  const amount=+$('illustration').value/100,g=+$('linen').value/100;
@@ -217,8 +362,8 @@ function colorize(x,y,w,h,key){
  for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){
   const xx=x+i,yy=y+j,d=1-lum(a[k],a[k+1],a[k+2])/255;
   // Dark ink dots rotate across the linen threads; radius grows with ink coverage.
-  const px=((xx+.38*yy)/8.8)%1-.5,py=((yy-.38*xx)/8.8+100)%1-.5;
-  const dot=unit((.039+d*.104-px*px-py*py)*15)*amount*(4+d*23);
+  const px=((xx+.38*yy)/6.6)%1-.5,py=((yy-.38*xx)/6.6+100)%1-.5;
+  const dot=unit((.039+d*.104-px*px-py*py)*15)*amount*(3+d*14);
   const fiber=g*(lx[xx]*4.5+ly[yy]*4.75+lx[xx]*ly[yy]*(7.5+d*5)+gx[xx]*1.55+gy[yy]*2.05+(rand(xx+yy*W+177)-.5)*4.8);
   a[k]+=fiber-dot;a[k+1]+=fiber-dot*.94;a[k+2]+=fiber-dot*.65;
  } c.putImageData(im,x,y);
@@ -235,7 +380,7 @@ function drawFront(unfiltered=false){
  const ox=(w-dw)*(+$('panX').value/100), oy=(h-dh)*(+$('panY').value/100);
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(photo,x+ox,y+oy,dw,dh);c.restore();
  if(!unfiltered) colorize(x,y,w,h,[loadId,look,x,y,w,h,zoom,ox,oy].join(':'));
- if(caption){c.save();c.textAlign=gold?'center':'right';c.textBaseline='middle';fitCaption(caption,W-160,inset?38:43);
+ if(caption){c.save();c.textAlign=gold?'center':'right';c.textBaseline='middle';fitCaption(caption,W-160,inset?34:43);
   if(!inset){const ty=86,tx=W-57; c.lineWidth=4;c.strokeStyle='#22222bba';c.strokeText(caption,tx,ty);c.fillStyle='#fffae6';c.fillText(caption,tx,ty);}
   else{c.fillStyle=gold?'#382e24':'#303648';c.fillText(caption,gold?W/2:W-101,35);}c.restore();}
 }
