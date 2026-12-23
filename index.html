@@ -143,7 +143,7 @@ const mix=(a,b,t)=>a+(b-a)*t, unit=x=>Math.max(0,Math.min(1,x));
 const smooth=(a,b,v)=>{const t=unit((v-a)/(b-a));return t*t*(3-2*t);};
 const lum=(r,g,b)=>.24*r+.64*g+.12*b;
 // Clean the ink separation into contiguous printable shapes, not a recolored photo.
-function mergeIslands(labels,w,h,colors,minimum){
+function mergeIslands(labels,w,h,colors,minimum,space){
  const n=labels.length,seen=new Uint8Array(n),q=new Int32Array(n),hist=new Int32Array(colors.length),Y=colors.map(p=>lum(...p));
  for(let start=0;start<n;start++){
   if(seen[start])continue;const id=labels[start];let first=0,last=1;seen[start]=1;q[0]=start;hist.fill(0);
@@ -152,7 +152,7 @@ function mergeIslands(labels,w,h,colors,minimum){
   }
   const isYellow=(colors[id][0]>185&&colors[id][1]>145&&colors[id][2]<130);
   if(last>=minimum||(isYellow&&last>=3))continue;
-  let best=id,score=0;for(let j=0;j<hist.length;j++){const n=hist[j]/(1+Math.abs(Y[id]-Y[j])*.016);if(n>score){score=n;best=j;}}
+  if(space?.has(id))continue;let best=id,score=0;for(let j=0;j<hist.length;j++){if(space?.has(j))continue;const n=hist[j]/(1+Math.abs(Y[id]-Y[j])*.016);if(n>score){score=n;best=j;}}
   if(best!==id)for(let k=0;k<last;k++)labels[q[k]]=best;
  }
 }
@@ -206,7 +206,7 @@ function traceShapes(labels,m,n,colors,space,ctx){
   const cl=colors[id],col=`rgb(${cl[0]},${cl[1]},${cl[2]})`;
   if(space.has(id)){
    if(id>=colors.length-2)ctx.fillStyle=ctx.strokeStyle=skyColors[3];
-   else{const gradient=ctx.createLinearGradient(0,0,0,n*.81);gradient.addColorStop(0,skyColors[0]);gradient.addColorStop(.46,skyColors[1]);gradient.addColorStop(.72,skyColors[2]);gradient.addColorStop(1,night?skyColors[2]:skyColors[3]);ctx.fillStyle=ctx.strokeStyle=gradient;}
+   else{const gradient=ctx.createLinearGradient(0,0,0,n*.81);gradient.addColorStop(0,skyColors[0]);gradient.addColorStop(.46,skyColors[1]);gradient.addColorStop(.72,skyColors[2]);gradient.addColorStop(1,skyColors[2]);ctx.fillStyle=ctx.strokeStyle=gradient;}
   }else ctx.fillStyle=ctx.strokeStyle=col;
   ctx.lineJoin='round';ctx.lineWidth=.72;ctx.stroke(fills[id]);ctx.fill(fills[id],'evenodd');
  }
@@ -293,6 +293,85 @@ function skyKeyplate(x,y,w,h,labels,m,n,space,ctx){
  }
  io.putImageData(ink,0,0);ctx.drawImage(fineSource,0,0,m,n);
 }
+// A sky plate is optional. Prefer leaving a sky in the normal opaque inks to spilling sky paint through a wall.
+function classifySky(raw,F,Y,m,n,night){
+ const size=m*n,result=new Uint8Array(size), strong=new Uint8Array(size), weak=new Uint8Array(size), W=m+1, integral=new Uint32Array(W*(n+1));
+ if(night)return result; // the navy night inks already render dark skies without repainting buildings.
+ const diff=(a,b)=>Math.abs(raw[a]-raw[b])*.34+Math.abs(raw[a+1]-raw[b+1])*.41+Math.abs(raw[a+2]-raw[b+2])*.25;
+ for(let y=2;y<n-2;y++)for(let x=2;x<m-2;x++){
+  const k=y*m+x,i=k*4, gx=diff(i-8,i+8),gy=diff(i-m*8,i+m*8),g=Math.max(gx,gy)+Math.min(gx,gy)*.25;
+  strong[k]=g>21?1:0;weak[k]=g>10.5?1:0;
+ }
+ for(let y=0;y<n;y++)for(let x=0,sum=0;x<m;x++){
+  sum+=weak[y*m+x]+strong[y*m+x]*2;integral[(y+1)*W+x+1]=integral[y*W+x+1]+sum;
+ }
+ const density=(x,y,r,t=r)=>{
+  const a=Math.max(0,x-r),b=Math.min(m,x+r+1),c=Math.max(0,y-t),d=Math.min(n,y+t+1);
+  const mass=integral[d*W+b]+integral[c*W+a]-integral[c*W+b]-integral[d*W+a];return mass/((d-c)*(b-a));
+ };
+ function colorCandidate(k){
+  const i=k*4,r=F[i],g=F[i+1],b=F[i+2],l=Y[k],range=Math.max(r,g,b)-Math.min(r,g,b);
+  return l>94&&((b>=r-6&&b>=g-6)||(range<38&&l>136&&r-g<24&&g-b<24));
+ }
+ const candidates=new Uint8Array(size),core=new Uint8Array(size),seed=new Int16Array(m);seed.fill(-1);
+ for(let y=0;y<Math.floor(n*.82);y++)for(let x=0;x<m;x++){
+  const k=y*m+x;
+  if(!colorCandidate(k))continue;
+  if(y>n*.49&&Y[k]<145)continue;
+  // Building planes may have the same hue as sky; texture and edges count as physical barriers.
+  if(density(x,y,7,8)>.31||density(x,y,13,12)>.43)continue;
+  if(strong[k]&&density(x,y,3,3)>.20)continue;
+  candidates[k]=1;
+ }
+ // Choose broad visible sky runs entering the actual top, not arbitrary blank ceiling/wall patches.
+ for(let x=0;x<m;x++){
+  const k=Math.min(n-1,3)*m+x;
+  if(candidates[k]&&density(x,5,8,7)<.126&&density(x,8,10,10)<.25){const i=k*4,r=F[i],g=F[i+1],b=F[i+2];if(b-r>21&&b-g>9||Y[k]>150&&Math.abs(r-g)<23&&Math.abs(g-b)<23)seed[x]=3;}
+ }
+ let seedCount=0,blueCount=0;
+ for(let x=0;x<m;){if(seed[x]<0){x++;continue;}let z=x+1;while(z<m&&seed[z]>=0)z++;
+  if(z-x<Math.max(12,m*.065)){for(let a=x;a<z;a++)seed[a]=-1;}else seedCount+=z-x;x=z;
+ }
+ if(seedCount<m*.085)return result;
+ for(let x=0;x<m;x++)if(seed[x]>=0){const k=(seed[x]*m+x)*4; if(F[k+2]-F[k]>21&&F[k+2]-F[k+1]>9)blueCount++;}
+ const clear=blueCount>seedCount*.29;
+ const rowMax=new Int16Array(m);rowMax.fill(n);
+ for(let x=0;x<m;x++){
+  // An actual skyline often has an abrupt edge atop a dense, lasting surface, not a wispy cloud.
+  for(let y=5;y<n*.82;y++){
+   if(!strong[y*m+x]||density(x,y+7,5,7)<.33)continue;
+   if(density(x,y-4,5,4)<.24&&density(x,y+13,7,6)>.29){rowMax[x]=y+1;break;}
+  }
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<m;x++){
+  const k=y*m+x;if(!candidates[k]||y>=rowMax[x])continue;
+  // A one-cell gap in a ridge must not let a fill enter the next region.
+  if(x>=2&&!candidates[k-2]||x+2<m&&!candidates[k+2]||y>=2&&!candidates[k-m*2]||y+2<n&&!candidates[k+m*2])continue;
+  core[k]=1;
+ }
+ const q=new Int32Array(size);let head=0,tail=0;
+ function visit(k){if(core[k]&&!result[k]){result[k]=1;q[tail++]=k;}}
+ for(let x=0;x<m;x++)if(seed[x]>=0)visit(seed[x]*m+x);
+ while(head<tail){const k=q[head++],x=k%m;if(x>0)visit(k-1);if(x+1<m)visit(k+1);if(k>=m)visit(k-m);if(k+m<size)visit(k+m);}
+ if(tail<size*(clear?.038:.30))return new Uint8Array(size);
+ // Do not recolor a wide shallow ceiling, even when it is pale or cool gray.
+ if(!clear){let columns=0;for(let x=0;x<m;x++)if(result[Math.round(n*.34)*m+x])columns++;
+  if(columns<m*.35)return new Uint8Array(size);
+ }
+ // Bring the fill up to the visible roofline on the sky side only. Use pixels of similar color
+ // just outside the trusted core, and stop on the first physical edge regardless of hue.
+ const depth=new Uint8Array(size);
+ for(let j=0;j<tail;j++)depth[q[j]]=1;
+ for(let j=0;j<tail;j++){
+  const k=q[j],d=depth[k],x=k%m,y=k/m|0;if(d>=6)continue;
+  const adj=[x?k-1:-1,x+1<m?k+1:-1,y>0?k-m:-1,y+1<n?k+m:-1];
+  for(const i of adj){if(i<0||depth[i]||strong[i]||!colorCandidate(i)||(i/m|0)>=rowMax[i%m]||density(i%m,i/m|0,4,4)>.53)continue;
+   const u=i*4,v=k*4,delta=Math.abs(F[u]-F[v])+Math.abs(F[u+1]-F[v+1])+Math.abs(F[u+2]-F[v+2]);if(delta>19)continue;
+   result[i]=1;depth[i]=d+1;q[tail++]=i;
+  }
+ }
+ return result;
+}
 
 let small=null,plate=null,plateKey='';
 function plateImage(x,y,w,h,key){
@@ -314,16 +393,9 @@ function plateImage(x,y,w,h,key){
  const Y=new Float32Array(count);
  for(let k=0;k<count;k++)Y[k]=lum(f[k*4],f[k*4+1],f[k*4+2]);
  const night=look==='night', coast=look==='sun', garden=look==='pine';
- // Select recolorable sky by connectivity from the upper edge, not by color alone.
- const sky=new Uint8Array(count), queue=new Int32Array(count);let head=0,tail=0;
- function skySeed(i){if(sky[i])return;const v=i*4,r=f[v],g=f[v+1],b=f[v+2],y=(i/m|0)/n;
-  const spread=Math.max(r,g,b)-Math.min(r,g,b), cool=b>=r-7&&b>=g-12;
-  if(y>.86||Y[i]<(night?35:y>.47?149:91)||(!cool&&spread>(Y[i]>144?49:29))||(!cool&&r-g>31))return;
-  if(night&&!(b>r+6&&g>r+1))return;
-  sky[i]=1;queue[tail++]=i;
- }
- for(let i=0;i<m;i++)skySeed(i);
- while(head<tail){const i=queue[head++],a=i%m;if(a)skySeed(i-1);if(a+1<m)skySeed(i+1);if(i>=m)skySeed(i-m);if(i+m<count)skySeed(i+m);}
+ // Use a location-based sky wash only on the known built-in scenes. Uploaded photographs
+ // always use their own local color shapes, so a bright wall cannot inherit an ambient sky wash.
+ const sky=demoMode?classifySky(raw,f,Y,m,n,night):null;
  const families=Object.values(ramps), colors=families.flat(), labels=new Uint16Array(count);
  const SKY=colors.length, CLOUD=SKY+1, FOG=SKY+2, space=new Set([SKY,CLOUD,FOG]);
  colors.push([70,154,179],[231,222,192],[155,198,194]);
@@ -339,17 +411,19 @@ function plateImage(x,y,w,h,key){
   else if(warm>19&&r>b+22){bank=night?(l>137&&warm>26?ramps.flame:ramps.ochre):(l>170&&warm>30?ramps.amber:ramps.ochre);}
   else if(!night&&ch<22&&l>163)bank=ramps.ivory;
   if(night&&(bank===ramps.stone||bank===ramps.midnight)&&l<91&&yn>.42&&r>b+9)bank=ramps.ochre;
+  // Pale neutrals should not become rust just because warm white balance tints an opaque wall.
+  if(!night&&ch<30&&l>=148)bank=ramps.ivory;
+  if(!night&&ch<29&&b>=r+6&&b>=g&&l<176&&l>85)bank=ramps.stone;
   const offset=families.indexOf(bank)*6;
   let t=night?l<43?0:l<70?1:l<105?2:l<142?3:l<191?4:5:l<37?0:l<70?1:l<111?2:l<153?3:l<201?4:5;
   if(night&&bank===ramps.flame)t=l>183?5:4;
   if(night&&bank===ramps.brick&&l>91&&t<4)t++;
-  const below=j+1<n?k+m:k, above=j?k-m:k;
-  if(sky[k]&&(!night||ch<65)){
+  if(sky?.[k]){
    labels[k]=SKY;
-  }else if(!night&&yn>.42&&l>161&&ch<33){labels[k]=FOG;}
+  }
   else labels[k]=offset+t;
  }
- mergeIslands(labels,m,n,colors,17);mergeIslands(labels,m,n,colors,11);
+ mergeIslands(labels,m,n,colors,17,space);mergeIslands(labels,m,n,colors,11,space);
  pc.setTransform(w/m,0,0,h/n,0,0);traceShapes(labels,m,n,colors,space,pc);drawKeylines(raw,Y,labels,m,n,pc);skyKeyplate(x,y,w,h,labels,m,n,space,pc);plateKey=key;
 }
 function colorize(x,y,w,h,key){
